@@ -1,1 +1,8 @@
+# secrets: never commit
 .env
+
+# installed packages: Render and "npm install" recreate them
+node_modules/
+
+# Mac junk files
+.DS_Store
