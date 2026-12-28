@@ -28,6 +28,7 @@ const readProduct = (body = {}) => {
     category: body.category,
     subCategory: body.subCategory,
     type: text(body.type),
+    brand: text(body.brand),
     bestseller: body.bestseller === true,
   }
   if (product.name.length < 3 || product.name.length > 100) return [null, "Name must be 3 to 100 characters"]
@@ -38,6 +39,7 @@ const readProduct = (body = {}) => {
   if (!Product.schema.path("category").enumValues.includes(product.category)) return [null, "Choose who it's for"]
   if (!Product.schema.path("subCategory").enumValues.includes(product.subCategory)) return [null, "Choose a category"]
   if (product.type.length > 30) return [null, "Type can be up to 30 characters"]
+  if (product.brand.length > 40) return [null, "Brand can be up to 40 characters"]
 
   const sizes = Array.isArray(body.sizes) ? [...new Set(body.sizes.map(text).filter(Boolean))] : []
   if (sizes.length === 0 || sizes.length > 15 || sizes.some((s) => !/^[A-Za-z0-9 .+-]{1,12}$/.test(s))) {

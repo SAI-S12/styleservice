@@ -8,6 +8,7 @@ const productSchema = new mongoose.Schema({
   category: { type: String, required: true, enum: ["Men", "Women", "Kids", "Unisex"] },
   subCategory: { type: String, required: true, enum: ["Topwear", "Bottomwear", "Winterwear", "Footwear", "Gadgets", "Accessories"] },
   type: { type: String, default: "", maxlength: 30 }, // e.g. Sneakers, Watches, Bags
+  brand: { type: String, default: "", maxlength: 40 }, // the maker, used as a shop filter
   sizes: { type: [String], required: true },
   image: { type: [String], required: true }, // "/api/images/<id>"
   bestseller: { type: Boolean, default: false },
