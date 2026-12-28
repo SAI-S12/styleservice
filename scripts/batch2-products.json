@@ -1,0 +1,384 @@
+[
+  {
+    "key": "w-linen-shirt",
+    "name": "Women Linen Shirt",
+    "price": 260,
+    "category": "Women",
+    "subCategory": "Topwear",
+    "type": "Shirts",
+    "brand": "Shopper Basics",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "description": "Lightweight linen shirt for warm days.",
+    "q": "linen shirt product white background"
+  },
+  {
+    "key": "w-denim-jacket",
+    "name": "Women Classic Denim Jacket",
+    "price": 480,
+    "category": "Women",
+    "subCategory": "Winterwear",
+    "type": "Jackets",
+    "brand": "Hearthwood",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "description": "A denim jacket that pairs with everything.",
+    "q": "denim jacket flat lay"
+  },
+  {
+    "key": "m-polo",
+    "name": "Men Classic Polo",
+    "price": 240,
+    "category": "Men",
+    "subCategory": "Topwear",
+    "type": "T-shirts",
+    "brand": "Shopper Basics",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "description": "Classic polo in breathable cotton.",
+    "q": "plain polo shirt product"
+  },
+  {
+    "key": "m-linen-shirt",
+    "name": "Men Linen Shirt",
+    "price": 290,
+    "category": "Men",
+    "subCategory": "Topwear",
+    "type": "Shirts",
+    "brand": "Shopper Basics",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "description": "Soft linen shirt with a relaxed fit.",
+    "q": "mens linen shirt product"
+  },
+  {
+    "key": "m-bomber",
+    "name": "Men Bomber Jacket",
+    "price": 520,
+    "category": "Men",
+    "subCategory": "Winterwear",
+    "type": "Jackets",
+    "brand": "Hearthwood",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "description": "Zip-up bomber with ribbed cuffs.",
+    "q": "bomber jacket product"
+  },
+  {
+    "key": "m-hoodie",
+    "name": "Men Pullover Hoodie",
+    "price": 390,
+    "category": "Men",
+    "subCategory": "Winterwear",
+    "type": "Hoodies",
+    "brand": "Shopper Basics",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "description": "Pullover hoodie in soft fleece.",
+    "q": "plain hoodie product"
+  },
+  {
+    "key": "k-tshirt",
+    "name": "Kids Printed T-shirt",
+    "price": 160,
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "type": "T-shirts",
+    "brand": "Shopper Basics",
+    "sizes": [
+      "2-3Y",
+      "4-5Y",
+      "6-7Y",
+      "8-9Y"
+    ],
+    "description": "Printed cotton tee kids love to wear.",
+    "q": "kids t shirt product"
+  },
+  {
+    "key": "k-dress",
+    "name": "Girls Summer Dress",
+    "price": 220,
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "type": "Dresses",
+    "brand": "Shopper Basics",
+    "sizes": [
+      "2-3Y",
+      "4-5Y",
+      "6-7Y",
+      "8-9Y"
+    ],
+    "description": "Light summer dress in cotton.",
+    "q": "girls dress product"
+  },
+  {
+    "key": "f-canvas",
+    "name": "Canvas Sneakers",
+    "price": 210,
+    "category": "Unisex",
+    "subCategory": "Footwear",
+    "type": "Sneakers",
+    "brand": "Treadlight",
+    "sizes": [
+      "UK 6",
+      "UK 7",
+      "UK 8",
+      "UK 9",
+      "UK 10"
+    ],
+    "description": "Classic canvas sneakers with a rubber toe.",
+    "q": "canvas sneakers product"
+  },
+  {
+    "key": "f-loafers",
+    "name": "Men Suede Loafers",
+    "price": 420,
+    "category": "Men",
+    "subCategory": "Footwear",
+    "type": "Formal shoes",
+    "brand": "Hearthwood",
+    "sizes": [
+      "UK 7",
+      "UK 8",
+      "UK 9",
+      "UK 10"
+    ],
+    "description": "Suede loafers for smart looks.",
+    "q": "suede loafers product"
+  },
+  {
+    "key": "f-chelsea",
+    "name": "Men Chelsea Boots",
+    "price": 560,
+    "category": "Men",
+    "subCategory": "Footwear",
+    "type": "Boots",
+    "brand": "Hearthwood",
+    "sizes": [
+      "UK 7",
+      "UK 8",
+      "UK 9",
+      "UK 10"
+    ],
+    "description": "Pull-on Chelsea boots in smooth leather.",
+    "q": "chelsea boots product"
+  },
+  {
+    "key": "f-women-heels",
+    "name": "Women Block Heels",
+    "price": 380,
+    "category": "Women",
+    "subCategory": "Footwear",
+    "type": "Formal shoes",
+    "brand": "Shopper Basics",
+    "sizes": [
+      "UK 4",
+      "UK 5",
+      "UK 6",
+      "UK 7",
+      "UK 8"
+    ],
+    "description": "Block heel sandals you can walk in.",
+    "q": "womens block heels product"
+  },
+  {
+    "key": "f-women-flats",
+    "name": "Women Ballet Flats",
+    "price": 240,
+    "category": "Women",
+    "subCategory": "Footwear",
+    "type": "Formal shoes",
+    "brand": "Shopper Basics",
+    "sizes": [
+      "UK 4",
+      "UK 5",
+      "UK 6",
+      "UK 7",
+      "UK 8"
+    ],
+    "description": "Soft ballet flats for every day.",
+    "q": "ballet flats product"
+  },
+  {
+    "key": "g-tracker",
+    "name": "Fitness Band",
+    "price": 180,
+    "category": "Unisex",
+    "subCategory": "Gadgets",
+    "type": "Watches",
+    "brand": "Aurox Sound",
+    "sizes": [
+      "Free size"
+    ],
+    "description": "Slim fitness band for daily wear.",
+    "q": "fitness tracker band product"
+  },
+  {
+    "key": "g-powerbank",
+    "name": "Slim Power Bank",
+    "price": 220,
+    "category": "Unisex",
+    "subCategory": "Gadgets",
+    "type": "Mobile accessories",
+    "brand": "Aurox Sound",
+    "sizes": [
+      "Free size"
+    ],
+    "description": "10000 mAh power bank for the day out.",
+    "q": "power bank product"
+  },
+  {
+    "key": "g-keyboard",
+    "name": "Wireless Keyboard",
+    "price": 270,
+    "category": "Unisex",
+    "subCategory": "Gadgets",
+    "type": "Mobile accessories",
+    "brand": "Aurox Sound",
+    "sizes": [
+      "Free size"
+    ],
+    "description": "Compact wireless keyboard for travel.",
+    "q": "wireless keyboard product"
+  },
+  {
+    "key": "g-mouse",
+    "name": "Wireless Mouse",
+    "price": 160,
+    "category": "Unisex",
+    "subCategory": "Gadgets",
+    "type": "Mobile accessories",
+    "brand": "Aurox Sound",
+    "sizes": [
+      "Free size"
+    ],
+    "description": "Silent wireless mouse for the desk.",
+    "q": "wireless mouse product"
+  },
+  {
+    "key": "g-phone-stand",
+    "name": "Phone Stand",
+    "price": 90,
+    "category": "Unisex",
+    "subCategory": "Gadgets",
+    "type": "Mobile accessories",
+    "brand": "Aurox Sound",
+    "sizes": [
+      "Free size"
+    ],
+    "description": "Metal phone stand for calls and videos.",
+    "q": "phone stand product"
+  },
+  {
+    "key": "a-wallet",
+    "name": "Leather Wallet",
+    "price": 260,
+    "category": "Men",
+    "subCategory": "Accessories",
+    "type": "Wallets",
+    "brand": "Hearthwood",
+    "sizes": [
+      "Free size"
+    ],
+    "description": "Bi-fold leather wallet with card slots.",
+    "q": "leather wallet product"
+  },
+  {
+    "key": "a-belt",
+    "name": "Leather Belt",
+    "price": 210,
+    "category": "Men",
+    "subCategory": "Accessories",
+    "type": "Belts",
+    "brand": "Hearthwood",
+    "sizes": [
+      "Free size"
+    ],
+    "description": "Classic leather belt with a brass buckle.",
+    "q": "leather belt product"
+  },
+  {
+    "key": "a-tote",
+    "name": "Canvas Tote Bag",
+    "price": 240,
+    "category": "Women",
+    "subCategory": "Accessories",
+    "type": "Bags",
+    "brand": "Shopper Basics",
+    "sizes": [
+      "Free size"
+    ],
+    "description": "Everyday tote bag with long handles.",
+    "q": "canvas tote bag product"
+  },
+  {
+    "key": "a-sling",
+    "name": "Sling Bag",
+    "price": 280,
+    "category": "Women",
+    "subCategory": "Accessories",
+    "type": "Bags",
+    "brand": "Shopper Basics",
+    "sizes": [
+      "Free size"
+    ],
+    "description": "Compact sling bag for small trips.",
+    "q": "sling bag product"
+  },
+  {
+    "key": "a-beanie",
+    "name": "Knit Beanie",
+    "price": 120,
+    "category": "Unisex",
+    "subCategory": "Accessories",
+    "type": "Caps",
+    "brand": "Shopper Basics",
+    "sizes": [
+      "Free size"
+    ],
+    "description": "Warm knit beanie for cool days.",
+    "q": "knit beanie hat product"
+  },
+  {
+    "key": "a-scarf",
+    "name": "Wool Scarf",
+    "price": 180,
+    "category": "Unisex",
+    "subCategory": "Accessories",
+    "type": "Belts",
+    "brand": "Shopper Basics",
+    "sizes": [
+      "Free size"
+    ],
+    "description": "Soft wool scarf in a neutral shade.",
+    "q": "wool scarf product"
+  }
+]
