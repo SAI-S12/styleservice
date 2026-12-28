@@ -173,10 +173,10 @@ export const saveCart = async (req, res) => {
 
 // ---------- Orders ----------
 
-// POST /api/orders  { items: [{ productId, size, quantity }], addressId, paymentMethod: "cod" }
+// POST /api/orders  { items: [{ productId, size, quantity }], addressId, paymentMethod: "cod", couponCode }
 // Prices come from the server's own product list, never from the browser.
 export const placeOrder = async (req, res) => {
-  const { items, addressId, paymentMethod = "cod" } = req.body || {}
+  const { items, addressId, paymentMethod = "cod", couponCode } = req.body || {}
   if (paymentMethod !== "cod") {
     return res.status(400).json({ message: "Only cash on delivery is available right now" })
   }
@@ -203,6 +203,11 @@ export const placeOrder = async (req, res) => {
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
       return res.status(400).json({ message: "Quantity must be between 1 and 20" })
     }
+    // when the product has a stock count, make sure there's enough of it
+    if (product.stock !== null && product.stock !== undefined) {
+      if (product.stock <= 0) return res.status(400).json({ message: `${product.name} is out of stock` })
+      if (product.stock < quantity) return res.status(400).json({ message: `Only ${product.stock} of ${product.name} left in stock` })
+    }
     lines.push({ productId: product._id, name: product.name, size: item.size, quantity, price: product.price })
   }
 
@@ -212,6 +217,12 @@ export const placeOrder = async (req, res) => {
     if (!address) return res.status(400).json({ message: "Choose a delivery address" })
 
     const subtotal = lines.reduce((sum, l) => sum + l.price * l.quantity, 0)
+    // check the coupon the customer entered
+    const { resolveCoupon } = await import("./coupons.js")
+    const Coupon = (await import("../database/coupon.js")).default
+    const result = await resolveCoupon(couponCode, subtotal)
+    if (!result.ok) return res.status(400).json({ message: result.message })
+    const discount = result.discount
     const { _id, isDefault, ...addressCopy } = address.toObject()
     const order = await Order.create({
       user: user._id,
@@ -219,11 +230,26 @@ export const placeOrder = async (req, res) => {
       address: addressCopy,
       subtotal,
       deliveryFee: DELIVERY_FEE,
-      total: subtotal + DELIVERY_FEE,
+      discount,
+      couponCode: result.coupon?.code || "",
+      total: subtotal + DELIVERY_FEE - discount,
       paymentMethod,
     })
+    // mark the coupon as used
+    if (result.coupon) await Coupon.updateOne({ _id: result.coupon._id }, { $inc: { usedCount: 1 } })
     user.cart = []
     await user.save()
+    // reduce stock for every product that tracks it (built-in ones have no DB row)
+    const Product = (await import("../database/product.js")).default
+    const mongooseMod = (await import("mongoose")).default
+    for (const line of lines) {
+      if (mongooseMod.isValidObjectId(line.productId)) {
+        await Product.updateOne(
+          { _id: line.productId, stock: { $ne: null } },
+          { $inc: { stock: -line.quantity } },
+        )
+      }
+    }
     res.status(201).json({ order })
   } catch (err) {
     fail(res, err, "place order")

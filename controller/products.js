@@ -30,6 +30,8 @@ const readProduct = (body = {}) => {
     type: text(body.type),
     brand: text(body.brand),
     bestseller: body.bestseller === true,
+    // "" means not tracked, otherwise a whole number
+    stock: body.stock === "" || body.stock === null || body.stock === undefined ? null : Number(body.stock),
   }
   if (product.name.length < 3 || product.name.length > 100) return [null, "Name must be 3 to 100 characters"]
   if (product.description.length > 1000) return [null, "Description can be up to 1000 characters"]
@@ -40,6 +42,9 @@ const readProduct = (body = {}) => {
   if (!Product.schema.path("subCategory").enumValues.includes(product.subCategory)) return [null, "Choose a category"]
   if (product.type.length > 30) return [null, "Type can be up to 30 characters"]
   if (product.brand.length > 40) return [null, "Brand can be up to 40 characters"]
+  if (product.stock !== null && (!Number.isInteger(product.stock) || product.stock < 0 || product.stock > 100000)) {
+    return [null, "Stock must be a whole number from 0 to 100000, or empty"]
+  }
 
   const sizes = Array.isArray(body.sizes) ? [...new Set(body.sizes.map(text).filter(Boolean))] : []
   if (sizes.length === 0 || sizes.length > 15 || sizes.some((s) => !/^[A-Za-z0-9 .+-]{1,12}$/.test(s))) {

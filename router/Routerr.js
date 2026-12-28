@@ -1,5 +1,6 @@
 import { listProducts, getImage, uploadImage, createProduct, updateProduct, removeProduct } from "../controller/products.js"
 import { listReviews, saveReview, deleteOwnReview } from "../controller/reviews.js"
+import { checkCoupon, listCoupons, createCoupon, updateCoupon, removeCoupon } from "../controller/coupons.js"
 import express from "express"
 import { rateLimit } from "express-rate-limit"
 import { register, login, refresh, logout, me, deleteUser, updateUser } from "../controller/controller.js";
@@ -70,6 +71,11 @@ const admin = [requireAuth, requireAdmin];
 router.get('/products', listProducts);
 router.get('/products/:productId/reviews', listReviews);
 router.post('/products/:productId/reviews', requireAuth, saveReview);
+router.post('/coupons/check', checkCoupon);
+router.get('/admin/coupons', admin, listCoupons);
+router.post('/admin/coupons', admin, createCoupon);
+router.put('/admin/coupons/:couponId', admin, updateCoupon);
+router.delete('/admin/coupons/:couponId', admin, removeCoupon);
 router.delete('/products/:productId/reviews/mine', requireAuth, deleteOwnReview);
 router.get('/images/:id', getImage);
 // photos are bigger than other requests; the large limit applies only after the admin check

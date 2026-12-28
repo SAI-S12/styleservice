@@ -14,6 +14,10 @@ const productSchema = new mongoose.Schema({
   sizes: { type: [String], required: true },
   image: { type: [String], required: true }, // "/api/images/<id>"
   bestseller: { type: Boolean, default: false },
+  // how many pieces are left in stock across all sizes.
+  // 0 means the product shows as "Out of stock" and can't be ordered.
+  // null/undefined means stock isn't tracked (unlimited).
+  stock: { type: Number, default: null, min: 0 },
   // removing a product only hides it, so old orders keep their details
   active: { type: Boolean, default: true },
 }, { timestamps: true })

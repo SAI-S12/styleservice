@@ -27,6 +27,9 @@ const orderSchema = new mongoose.Schema(
     },
     subtotal: { type: Number, required: true },
     deliveryFee: { type: Number, required: true },
+    // discount applied from a coupon code (0 when none was used)
+    discount: { type: Number, default: 0 },
+    couponCode: { type: String, default: "" },
     total: { type: Number, required: true },
     paymentMethod: { type: String, enum: ["cod"], default: "cod" },
     // Pending until the cash is collected on delivery
