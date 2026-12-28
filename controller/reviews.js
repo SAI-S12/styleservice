@@ -32,6 +32,8 @@ export const listReviews = async (req, res) => {
 }
 
 // POST /api/products/:productId/reviews  (requireAuth)
+// One review per person per product: reviews can't be changed later, only removed
+// by the writer or by an admin.
 export const saveReview = async (req, res) => {
   const productId = req.params.productId
   const rating = Number(req.body?.rating)
@@ -39,20 +41,48 @@ export const saveReview = async (req, res) => {
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) return res.status(400).json({ message: "Pick a rating from 1 to 5 stars" })
   if (body.length > 500) return res.status(400).json({ message: "Review can be up to 500 characters" })
   try {
+    // only one review allowed per person per product
+    if (await Review.exists({ productId, user: req.userId })) {
+      return res.status(409).json({ message: "You've already reviewed this product" })
+    }
     // verified if they have a Placed/Shipped/Delivered order with this product
     const verified = !!(await Order.exists({ user: req.userId, "items.productId": productId, status: { $ne: "Cancelled" } }))
     // the username at the time of the review (we cache it)
     const { default: User } = await import("../database/database.js")
     const user = await User.findById(req.userId).select("username")
     if (!user) return res.status(404).json({ message: "User not found" })
-    const saved = await Review.findOneAndUpdate(
-      { productId, user: req.userId },
-      { productId, user: req.userId, username: user.username, rating, text: body, verified },
-      { new: true, upsert: true, setDefaultsOnInsert: true },
-    )
-    res.json({ review: publicReview(saved) })
+    const saved = await Review.create({ productId, user: req.userId, username: user.username, rating, text: body, verified })
+    res.status(201).json({ review: publicReview(saved) })
   } catch (err) {
     fail(res, err, "save review")
+  }
+}
+
+// --- admin ---
+// GET /api/admin/reviews  (requireAuth + requireAdmin)
+export const listAllReviews = async (req, res) => {
+  try {
+    const pageNum = Math.max(1, Number(req.query.page) || 1)
+    const PAGE_SIZE = 20
+    const total = await Review.countDocuments()
+    const reviews = await Review.find().sort({ createdAt: -1 })
+      .skip((pageNum - 1) * PAGE_SIZE).limit(PAGE_SIZE).lean()
+    res.json({ reviews, page: pageNum, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)), total })
+  } catch (err) {
+    fail(res, err, "list reviews (admin)")
+  }
+}
+
+// DELETE /api/admin/reviews/:reviewId  (requireAuth + requireAdmin)
+export const deleteAnyReview = async (req, res) => {
+  try {
+    const mongoose = (await import("mongoose")).default
+    const ok = mongoose.isValidObjectId(req.params.reviewId) &&
+      (await Review.findByIdAndDelete(req.params.reviewId))
+    if (!ok) return res.status(404).json({ message: "Review not found" })
+    res.json({ message: "Review deleted" })
+  } catch (err) {
+    fail(res, err, "delete review (admin)")
   }
 }
 
