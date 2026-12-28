@@ -41,7 +41,7 @@ router.post('/logout', logout);
 
 // @access  Signed in (Authorization: Bearer <accessToken>), own account only
 router.get('/me', requireAuth, me)
-router.put('/profile-photo', requireAuth, express.json({ limit: "800kb" }), updatePhoto)
+router.put('/profile-photo', requireAuth, express.json({ limit: "1.5mb" }), updatePhoto)
 router.delete('/profile-photo', requireAuth, removePhoto);
 router.put('/update/:id', requireAuth, updateUser);
 router.delete("/delete/:id", requireAuth, deleteUser);
