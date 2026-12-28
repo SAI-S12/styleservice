@@ -1,6 +1,28 @@
 import mongoose from "mongoose";
 
 
+// a delivery address saved on the account
+const addressSchema = new mongoose.Schema({
+  fullName: { type: String, required: true, trim: true, maxlength: 80 },
+  phone: { type: String, required: true, trim: true, maxlength: 15 },
+  line1: { type: String, required: true, trim: true, maxlength: 120 },
+  line2: { type: String, trim: true, maxlength: 120, default: "" },
+  city: { type: String, required: true, trim: true, maxlength: 60 },
+  state: { type: String, required: true, trim: true, maxlength: 60 },
+  pincode: { type: String, required: true, trim: true, maxlength: 10 },
+  isDefault: { type: Boolean, default: false },
+});
+
+// one line in the cart: a product in one size
+const cartItemSchema = new mongoose.Schema(
+  {
+    productId: { type: String, required: true },
+    size: { type: String, required: true },
+    quantity: { type: Number, required: true, min: 1, max: 20 },
+  },
+  { _id: false }
+);
+
 const userSchema = new mongoose.Schema({
   username: {
     type: String,
@@ -16,7 +38,9 @@ const userSchema = new mongoose.Schema({
   password: {
     type: String,
     required: true,
-  }
+  },
+  addresses: { type: [addressSchema], default: [] },
+  cart: { type: [cartItemSchema], default: [] },
 });
 
 const User = mongoose.model('User', userSchema);

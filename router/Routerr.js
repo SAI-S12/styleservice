@@ -1,20 +1,57 @@
 import express from "express"
-import { register,login,deleteUser,updateUser } from "../controller/controller.js";
+import { rateLimit } from "express-rate-limit"
+import { register, login, refresh, logout, me, deleteUser, updateUser } from "../controller/controller.js";
+import { requireAuth } from "../middleware/auth.js";
+import {
+  listAddresses, addAddress, updateAddress, setDefaultAddress, deleteAddress,
+  getCart, saveCart, placeOrder, listOrders, cancelOrder, createTicket, listTickets,
+} from "../controller/account.js";
 
 const router=express.Router()
 
+// slows down password guessing: 10 tries per 15 minutes from one address
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { message: "Too many attempts, please wait 15 minutes and try again" },
+})
 
-// @route   POST /api/auth/register
-// @desc    Register a new user
+// @route   POST /api/register   { name, email, password }
 // @access  Public
-router.post('/register', register);
+router.post('/register', authLimiter, register);
 
-// @route   POST /api/auth/login
-// @desc    Login user and return JWT
+// @route   POST /api/login      { email, password }
 // @access  Public
-router.post('/login', login);
-router.delete("/delete/:id", deleteUser);
-router.delete("/delete/:id", deleteUser);
+router.post('/login', authLimiter, login);
+
+// @route   POST /api/refresh    new access token from the refresh cookie
+// @route   POST /api/logout     ends this device's session
+router.post('/refresh', refresh);
+router.post('/logout', logout);
+
+// @access  Signed in (Authorization: Bearer <accessToken>), own account only
+router.get('/me', requireAuth, me);
+router.put('/update/:id', requireAuth, updateUser);
+router.delete("/delete/:id", requireAuth, deleteUser);
+
+// @access  Signed in: the account pages (addresses, orders, payments, help)
+router.get('/addresses', requireAuth, listAddresses);
+router.post('/addresses', requireAuth, addAddress);
+router.put('/addresses/:addressId', requireAuth, updateAddress);
+router.patch('/addresses/:addressId/default', requireAuth, setDefaultAddress);
+router.delete('/addresses/:addressId', requireAuth, deleteAddress);
+
+router.get('/cart', requireAuth, getCart);
+router.put('/cart', requireAuth, saveCart);
+
+router.get('/orders', requireAuth, listOrders);
+router.post('/orders', requireAuth, placeOrder);
+router.post('/orders/:orderId/cancel', requireAuth, cancelOrder);
+
+router.get('/support', requireAuth, listTickets);
+router.post('/support', requireAuth, createTicket);
 
 
 export default router
