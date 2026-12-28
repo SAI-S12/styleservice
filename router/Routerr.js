@@ -3,6 +3,7 @@ import { listReviews, saveReview, deleteOwnReview } from "../controller/reviews.
 import express from "express"
 import { rateLimit } from "express-rate-limit"
 import { register, login, refresh, logout, me, deleteUser, updateUser } from "../controller/controller.js";
+import { requestReset, resetPassword } from "../controller/passwordReset.js";
 import { requireAuth } from "../middleware/auth.js";
 import { requireAdmin } from "../middleware/admin.js";
 import { stats, listAllOrders, updateOrder, listAllTickets, updateTicket, listCustomers } from "../controller/admin.js";
@@ -24,7 +25,9 @@ const authLimiter = rateLimit({
 
 // @route   POST /api/register   { name, email, password }
 // @access  Public
-router.post('/register', authLimiter, register);
+router.post('/register', authLimiter, register)
+router.post('/forgot-password', authLimiter, requestReset)
+router.post('/reset-password', authLimiter, resetPassword);
 
 // @route   POST /api/login      { email, password }
 // @access  Public

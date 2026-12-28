@@ -11,18 +11,18 @@ import {
 } from "./tokens.js"
 import { isAdmin, checkAdminCode } from "../middleware/admin.js"
 
-const BCRYPT_ROUNDS = 12
+export const BCRYPT_ROUNDS = 12
 // compared against when the email doesn't exist, so a wrong email takes as long as a
 // wrong password and attackers can't tell which emails have accounts
 const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", BCRYPT_ROUNDS)
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
-const cleanEmail = (email) => (typeof email === "string" ? email.trim().toLowerCase() : "")
+export const cleanEmail = (email) => (typeof email === "string" ? email.trim().toLowerCase() : "")
 const cleanName = (name) => (typeof name === "string" ? name.trim().replace(/\s+/g, " ") : "")
 
 // returns a message for the first problem, or null if the password is fine
-const passwordProblem = (password) => {
+export const passwordProblem = (password) => {
   if (typeof password !== "string" || password.length < 8) return "Password must be at least 8 characters"
   if (password.length > 72) return "Password must be at most 72 characters"
   if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return "Password must contain a letter and a number"
