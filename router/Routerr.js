@@ -7,7 +7,7 @@ import { register, login, refresh, logout, me, deleteUser, updateUser } from "..
 import { requestReset, resetPassword } from "../controller/passwordReset.js";
 import { requireAuth } from "../middleware/auth.js";
 import { requireAdmin } from "../middleware/admin.js";
-import { stats, listAllOrders, updateOrder, listAllTickets, updateTicket, listCustomers } from "../controller/admin.js";
+import { stats, listAllOrders, updateOrder, listAllTickets, updateTicket, listCustomers, removeCustomer } from "../controller/admin.js";
 import {
   listAddresses, addAddress, updateAddress, setDefaultAddress, deleteAddress,
   getCart, saveCart, placeOrder, listOrders, cancelOrder, createTicket, listTickets,
@@ -91,6 +91,7 @@ router.patch('/admin/orders/:orderId', admin, updateOrder);
 router.get('/admin/tickets', admin, listAllTickets);
 router.patch('/admin/tickets/:ticketId', admin, updateTicket);
 router.get('/admin/customers', admin, listCustomers);
+router.delete('/admin/customers/:userId', admin, removeCustomer);
 
 
 export default router

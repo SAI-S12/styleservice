@@ -2,6 +2,10 @@ import mongoose from "mongoose"
 import User from "../database/database.js"
 import Order from "../database/order.js"
 import Ticket from "../database/ticket.js"
+import Review from "../database/review.js"
+import Session from "../database/session.js"
+import PasswordReset from "../database/passwordReset.js"
+import { isAdmin } from "../middleware/admin.js"
 
 // Everything here runs after requireAuth + requireAdmin.
 
@@ -186,5 +190,34 @@ export const listCustomers = async (req, res) => {
     res.json({ customers, total, page: p, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) })
   } catch (err) {
     fail(res, err, "admin list customers")
+  }
+}
+
+// DELETE /api/admin/customers/:userId
+// Removes a customer's account, signs them out everywhere, and cleans up their
+// reviews, saved addresses and password-reset tickets. Past orders and help
+// messages stay as shop records, with the user link left as a dangling id.
+export const removeCustomer = async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.userId)) {
+    return res.status(400).json({ message: "That id isn't valid" })
+  }
+  try {
+    const user = await User.findById(req.params.userId)
+    if (!user) return res.status(404).json({ message: "Customer not found" })
+    if (String(user._id) === req.userId) {
+      return res.status(400).json({ message: "You can't delete your own account from here" })
+    }
+    if (isAdmin(user)) {
+      return res.status(400).json({ message: "Admin accounts can't be deleted from here" })
+    }
+    await Promise.all([
+      Review.deleteMany({ user: user._id }),
+      Session.deleteMany({ user: user._id }),
+      PasswordReset.deleteMany({ user: user._id }),
+    ])
+    await user.deleteOne()
+    res.json({ message: "Customer deleted" })
+  } catch (err) {
+    fail(res, err, "admin remove customer")
   }
 }
