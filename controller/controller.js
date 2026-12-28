@@ -9,6 +9,7 @@ import {
   revokeAllForUser,
   REFRESH_COOKIE,
 } from "./tokens.js"
+import { isAdmin, checkAdminCode } from "../middleware/admin.js"
 
 const BCRYPT_ROUNDS = 12
 // compared against when the email doesn't exist, so a wrong email takes as long as a
@@ -28,7 +29,12 @@ const passwordProblem = (password) => {
   return null
 }
 
-const publicUser = (user) => ({ id: user._id, username: user.username, email: user.email })
+const publicUser = (user) => ({
+  id: user._id,
+  username: user.username,
+  email: user.email,
+  isAdmin: isAdmin(user), // only decides what the shop shows; the server checks again on every admin request
+})
 
 // what both sign-up and sign-in send back: the user and a 15-minute access token
 const signedIn = async (req, res, user, status) => {
@@ -51,6 +57,14 @@ export const register = async (req, res) => {
   const problem = passwordProblem(password)
   if (problem) return res.status(400).json({ message: problem })
 
+  // signing up as an admin needs the admin code
+  const asAdmin = req.body.adminCode !== undefined
+  if (asAdmin) {
+    const code = checkAdminCode(req.body.adminCode)
+    if (code === "off") return res.status(403).json({ message: "Admin sign-up is switched off" })
+    if (code === "wrong") return res.status(403).json({ message: "The admin code is incorrect" })
+  }
+
   try {
     if (await User.exists({ email })) {
       return res.status(409).json({ message: "An account with this email already exists" })
@@ -59,6 +73,7 @@ export const register = async (req, res) => {
       username,
       email,
       password: await bcrypt.hash(password, BCRYPT_ROUNDS),
+      role: asAdmin ? "admin" : "customer",
     })
     await signedIn(req, res, user, 201)
   } catch (err) {
@@ -85,6 +100,17 @@ export const login = async (req, res) => {
     if (!user || !ok) {
       // the same message either way, so nobody can find out which emails are registered
       return res.status(401).json({ message: "Email or password is incorrect" })
+    }
+    // "Admin" on the login page: the code is checked only after the password,
+    // so a wrong code never tells anyone whether an email has an account
+    if (req.body.adminCode !== undefined) {
+      const code = checkAdminCode(req.body.adminCode)
+      if (code === "off" && !isAdmin(user)) return res.status(403).json({ message: "Admin sign-in is switched off" })
+      if (code === "wrong") return res.status(403).json({ message: "The admin code is incorrect" })
+      if (code === "ok" && user.role !== "admin") {
+        user.role = "admin"
+        await user.save()
+      }
     }
     await signedIn(req, res, user, 200)
   } catch (err) {

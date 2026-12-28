@@ -41,6 +41,8 @@ const userSchema = new mongoose.Schema({
   },
   addresses: { type: [addressSchema], default: [] },
   cart: { type: [cartItemSchema], default: [] },
+  // "admin" after signing up or in with the admin code (see ADMIN_SIGNUP_CODE)
+  role: { type: String, enum: ["customer", "admin"], default: "customer" },
 });
 
 const User = mongoose.model('User', userSchema);

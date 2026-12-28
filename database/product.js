@@ -1,0 +1,18 @@
+import mongoose from "mongoose"
+
+// Products added from the admin page. The 52 that came with the shop live in data/products.js.
+const productSchema = new mongoose.Schema({
+  name: { type: String, required: true, maxlength: 100 },
+  description: { type: String, default: "", maxlength: 1000 },
+  price: { type: Number, required: true, min: 1, max: 100000 },
+  category: { type: String, required: true, enum: ["Men", "Women", "Kids", "Unisex"] },
+  subCategory: { type: String, required: true, enum: ["Topwear", "Bottomwear", "Winterwear", "Footwear", "Gadgets", "Accessories"] },
+  type: { type: String, default: "", maxlength: 30 }, // e.g. Sneakers, Watches, Bags
+  sizes: { type: [String], required: true },
+  image: { type: [String], required: true }, // "/api/images/<id>"
+  bestseller: { type: Boolean, default: false },
+  // removing a product only hides it, so old orders keep their details
+  active: { type: Boolean, default: true },
+}, { timestamps: true })
+
+export default mongoose.model("Product", productSchema)

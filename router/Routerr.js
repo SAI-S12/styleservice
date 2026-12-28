@@ -1,7 +1,10 @@
+import { listProducts, getImage, uploadImage, createProduct, updateProduct, removeProduct } from "../controller/products.js"
 import express from "express"
 import { rateLimit } from "express-rate-limit"
 import { register, login, refresh, logout, me, deleteUser, updateUser } from "../controller/controller.js";
 import { requireAuth } from "../middleware/auth.js";
+import { requireAdmin } from "../middleware/admin.js";
+import { stats, listAllOrders, updateOrder, listAllTickets, updateTicket, listCustomers } from "../controller/admin.js";
 import {
   listAddresses, addAddress, updateAddress, setDefaultAddress, deleteAddress,
   getCart, saveCart, placeOrder, listOrders, cancelOrder, createTicket, listTickets,
@@ -52,6 +55,24 @@ router.post('/orders/:orderId/cancel', requireAuth, cancelOrder);
 
 router.get('/support', requireAuth, listTickets);
 router.post('/support', requireAuth, createTicket);
+
+
+// @access  Admins only (emails in ADMIN_EMAILS)
+const admin = [requireAuth, requireAdmin];
+
+router.get('/products', listProducts);
+router.get('/images/:id', getImage);
+// photos are bigger than other requests; the large limit applies only after the admin check
+router.post('/admin/images', admin, express.json({ limit: "800kb" }), uploadImage);
+router.post('/admin/products', admin, createProduct);
+router.put('/admin/products/:productId', admin, updateProduct);
+router.delete('/admin/products/:productId', admin, removeProduct);
+router.get('/admin/stats', admin, stats);
+router.get('/admin/orders', admin, listAllOrders);
+router.patch('/admin/orders/:orderId', admin, updateOrder);
+router.get('/admin/tickets', admin, listAllTickets);
+router.patch('/admin/tickets/:ticketId', admin, updateTicket);
+router.get('/admin/customers', admin, listCustomers);
 
 
 export default router

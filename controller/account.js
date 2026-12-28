@@ -2,7 +2,8 @@ import mongoose from "mongoose"
 import User from "../database/database.js"
 import Order from "../database/order.js"
 import Ticket from "../database/ticket.js"
-import { findProduct, DELIVERY_FEE } from "../data/products.js"
+import { DELIVERY_FEE } from "../data/products.js"
+import { loadCatalogue } from "../data/catalogue.js"
 
 // Everything here runs after requireAuth, so req.userId is the signed-in user
 // and every query is limited to that user's own data.
@@ -127,9 +128,10 @@ export const deleteAddress = async (req, res) => {
 const MAX_CART_LINES = 50
 
 // checks a cart from the shop; returns [cleanItems, null] or [null, message]
-const readCart = (items) => {
+const readCart = async (items) => {
   if (!Array.isArray(items)) return [null, "Invalid cart"]
   if (items.length > MAX_CART_LINES) return [null, `Your cart can hold up to ${MAX_CART_LINES} items`]
+  const findProduct = await loadCatalogue(items.map((i) => i?.productId))
   const merged = new Map()
   for (const item of items) {
     const product = findProduct(item?.productId)
@@ -158,9 +160,9 @@ export const getCart = async (req, res) => {
 
 // PUT /api/cart  { items: [{ productId, size, quantity }] }  (replaces the whole cart)
 export const saveCart = async (req, res) => {
-  const [items, problem] = readCart(req.body?.items)
-  if (problem) return res.status(400).json({ message: problem })
   try {
+    const [items, problem] = await readCart(req.body?.items)
+    if (problem) return res.status(400).json({ message: problem })
     const user = await User.findByIdAndUpdate(req.userId, { cart: items }, { new: true })
     if (!user) return res.status(404).json({ message: "User not found" })
     res.json({ items: user.cart })
@@ -182,6 +184,13 @@ export const placeOrder = async (req, res) => {
     return res.status(400).json({ message: "Your cart is empty" })
   }
   if (items.length > 50) return res.status(400).json({ message: "Too many items in one order" })
+
+  let findProduct
+  try {
+    findProduct = await loadCatalogue(items.map((i) => i?.productId))
+  } catch (err) {
+    return fail(res, err, "place order")
+  }
 
   const lines = []
   for (const item of items) {
