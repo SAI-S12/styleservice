@@ -10,6 +10,7 @@ import { stats, listAllOrders, updateOrder, listAllTickets, updateTicket, listCu
 import {
   listAddresses, addAddress, updateAddress, setDefaultAddress, deleteAddress,
   getCart, saveCart, placeOrder, listOrders, cancelOrder, createTicket, listTickets,
+  updatePhoto, removePhoto,
 } from "../controller/account.js";
 
 const router=express.Router()
@@ -39,7 +40,9 @@ router.post('/refresh', refresh);
 router.post('/logout', logout);
 
 // @access  Signed in (Authorization: Bearer <accessToken>), own account only
-router.get('/me', requireAuth, me);
+router.get('/me', requireAuth, me)
+router.put('/profile-photo', requireAuth, express.json({ limit: "800kb" }), updatePhoto)
+router.delete('/profile-photo', requireAuth, removePhoto);
 router.put('/update/:id', requireAuth, updateUser);
 router.delete("/delete/:id", requireAuth, deleteUser);
 

@@ -33,6 +33,7 @@ const publicUser = (user) => ({
   id: user._id,
   username: user.username,
   email: user.email,
+  photoUrl: user.photoUrl || "",
   isAdmin: isAdmin(user), // only decides what the shop shows; the server checks again on every admin request
 })
 

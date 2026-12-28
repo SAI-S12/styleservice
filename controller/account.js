@@ -297,3 +297,54 @@ export const listTickets = async (req, res) => {
     fail(res, err, "list tickets")
   }
 }
+
+
+// ---------- Profile photo ----------
+import Image from "../database/image.js"
+import crypto from "crypto"
+
+const MAX_PHOTO_BYTES = 500 * 1024
+const PHOTO_SIGNATURES = {
+  "image/jpeg": (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+  "image/png": (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
+  "image/webp": (b) => b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP",
+}
+
+const deleteOldPhoto = async (user) => {
+  const match = /^\/api\/images\/([a-f0-9]{24})$/.exec(user.photoUrl || "")
+  if (match) await Image.deleteOne({ _id: match[1] }).catch(() => {})
+}
+
+// PUT /api/profile-photo  { data: "data:image/jpeg;base64,..." }
+export const updatePhoto = async (req, res) => {
+  const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(req.body?.data || "")
+  if (!match) return res.status(400).json({ message: "Choose a JPG, PNG or WebP picture" })
+  const data = Buffer.from(match[2], "base64")
+  if (!PHOTO_SIGNATURES[match[1]](data)) return res.status(400).json({ message: "That file isn\'t a picture" })
+  if (data.length > MAX_PHOTO_BYTES) return res.status(413).json({ message: "Picture is too large" })
+  try {
+    const user = await User.findById(req.userId)
+    if (!user) return res.status(404).json({ message: "User not found" })
+    await deleteOldPhoto(user)
+    const image = await Image.create({ type: match[1], data })
+    user.photoUrl = `/api/images/${image._id}`
+    await user.save()
+    res.json({ photoUrl: user.photoUrl })
+  } catch (err) {
+    fail(res, err, "update photo")
+  }
+}
+
+// DELETE /api/profile-photo
+export const removePhoto = async (req, res) => {
+  try {
+    const user = await User.findById(req.userId)
+    if (!user) return res.status(404).json({ message: "User not found" })
+    await deleteOldPhoto(user)
+    user.photoUrl = ""
+    await user.save()
+    res.json({ message: "Photo removed" })
+  } catch (err) {
+    fail(res, err, "remove photo")
+  }
+}

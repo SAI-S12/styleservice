@@ -33,7 +33,8 @@ app.use(cors({
 
 // small requests only, except photo uploads, which have their own limit in the router
 const smallJson = express.json({ limit: "10kb" })
-app.use((req, res, next) => (req.path === "/api/admin/images" ? next() : smallJson(req, res, next)))
+const bigUploads = new Set(["/api/admin/images", "/api/profile-photo"])
+app.use((req, res, next) => (bigUploads.has(req.path) ? next() : smallJson(req, res, next)))
 app.use(cookieParser())
 const port=process.env.PORT || 5050
 

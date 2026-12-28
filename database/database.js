@@ -43,6 +43,8 @@ const userSchema = new mongoose.Schema({
   cart: { type: [cartItemSchema], default: [] },
   // "admin" after signing up or in with the admin code (see ADMIN_SIGNUP_CODE)
   role: { type: String, enum: ["customer", "admin"], default: "customer" },
+  // profile photo saved in Images collection; url like "/api/images/<id>"
+  photoUrl: { type: String, default: "" },
 });
 
 const User = mongoose.model('User', userSchema);
