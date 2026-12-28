@@ -10,6 +10,9 @@ const addressSchema = new mongoose.Schema({
   city: { type: String, required: true, trim: true, maxlength: 60 },
   state: { type: String, required: true, trim: true, maxlength: 60 },
   pincode: { type: String, required: true, trim: true, maxlength: 10 },
+  // optional map pin the customer picked (-90..90 and -180..180)
+  lat: { type: Number, default: null, min: -90, max: 90 },
+  lng: { type: Number, default: null, min: -180, max: 180 },
   isDefault: { type: Boolean, default: false },
 });
 

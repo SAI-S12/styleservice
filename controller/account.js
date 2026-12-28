@@ -35,6 +35,16 @@ const readAddress = (body = {}) => {
   if (a.city.length < 2 || a.city.length > 60) return [null, "Enter the city"]
   if (a.state.length < 2 || a.state.length > 60) return [null, "Enter the state"]
   if (!/^\d{6}$/.test(a.pincode)) return [null, "Enter a 6-digit PIN code"]
+  // optional map pin
+  if (body.lat !== undefined && body.lat !== null && body.lat !== "") {
+    const lat = Number(body.lat)
+    const lng = Number(body.lng)
+    if (!isFinite(lat) || lat < -90 || lat > 90 || !isFinite(lng) || lng < -180 || lng > 180) {
+      return [null, "The map location isn't valid"]
+    }
+    a.lat = lat
+    a.lng = lng
+  }
   return [a, null]
 }
 
