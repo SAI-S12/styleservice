@@ -2,6 +2,8 @@ import mongoose from "mongoose"
 
 // Products added from the admin page. The 52 that came with the shop live in data/products.js.
 const productSchema = new mongoose.Schema({
+  // only set on products imported from the shop's original 52
+  oldId: { type: String, index: true, sparse: true },
   name: { type: String, required: true, maxlength: 100 },
   description: { type: String, default: "", maxlength: 1000 },
   price: { type: Number, required: true, min: 1, max: 100000 },
