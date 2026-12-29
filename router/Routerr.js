@@ -7,10 +7,10 @@ import { register, login, refresh, logout, me, deleteUser, updateUser } from "..
 import { requestReset, resetPassword } from "../controller/passwordReset.js";
 import { requireAuth } from "../middleware/auth.js";
 import { requireAdmin } from "../middleware/admin.js";
-import { stats, listAllOrders, updateOrder, listAllTickets, updateTicket, listCustomers, removeCustomer } from "../controller/admin.js";
+import { stats, listAllOrders, updateOrder, updateReturn, listAllTickets, updateTicket, listCustomers, removeCustomer } from "../controller/admin.js";
 import {
   listAddresses, addAddress, updateAddress, setDefaultAddress, deleteAddress,
-  getCart, saveCart, placeOrder, listOrders, cancelOrder, createTicket, listTickets,
+  getCart, saveCart, placeOrder, listOrders, cancelOrder, requestReturn, createTicket, listTickets,
   updatePhoto, removePhoto,
 } from "../controller/account.js";
 
@@ -60,6 +60,7 @@ router.put('/cart', requireAuth, saveCart);
 router.get('/orders', requireAuth, listOrders);
 router.post('/orders', requireAuth, placeOrder);
 router.post('/orders/:orderId/cancel', requireAuth, cancelOrder);
+router.post('/orders/:orderId/return', requireAuth, requestReturn);
 
 router.get('/support', requireAuth, listTickets);
 router.post('/support', requireAuth, createTicket);
@@ -89,6 +90,7 @@ router.delete('/admin/products/:productId', admin, removeProduct);
 router.get('/admin/stats', admin, stats);
 router.get('/admin/orders', admin, listAllOrders);
 router.patch('/admin/orders/:orderId', admin, updateOrder);
+router.patch('/admin/orders/:orderId/return', admin, updateReturn);
 router.get('/admin/tickets', admin, listAllTickets);
 router.patch('/admin/tickets/:ticketId', admin, updateTicket);
 router.get('/admin/customers', admin, listCustomers);

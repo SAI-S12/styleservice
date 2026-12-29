@@ -295,6 +295,34 @@ export const cancelOrder = async (req, res) => {
   }
 }
 
+// POST /api/orders/:orderId/return  { reason }
+// A customer asks to return a delivered order within 7 days.
+export const requestReturn = async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.orderId)) return res.status(404).json({ message: "Order not found" })
+  const reason = text(req.body?.reason)
+  if (reason.length < 3 || reason.length > 500) return res.status(400).json({ message: "Tell us in a line or two why you'd like to return it" })
+  try {
+    const order = await Order.findOne({ _id: req.params.orderId, user: req.userId })
+    if (!order) return res.status(404).json({ message: "Order not found" })
+    if (order.status !== "Delivered") return res.status(400).json({ message: "Only delivered orders can be returned" })
+    if (order.returnStatus === "requested" || order.returnStatus === "approved") {
+      return res.status(400).json({ message: "A return is already in progress for this order" })
+    }
+    if (order.returnStatus === "returned") return res.status(400).json({ message: "This order was already returned" })
+    // 7-day window from delivery (we don't track the delivery date, so use the latest update)
+    const since = order.updatedAt || order.createdAt
+    const days = (Date.now() - new Date(since).getTime()) / 86400000
+    if (days > 7) return res.status(400).json({ message: "The 7-day return window has passed" })
+    order.returnStatus = "requested"
+    order.returnReason = reason
+    order.returnAt = new Date()
+    await order.save()
+    res.json({ order })
+  } catch (err) {
+    fail(res, err, "request return")
+  }
+}
+
 // ---------- Help & Contact ----------
 
 const TOPICS = ["Order", "Payment", "Account", "Other"]

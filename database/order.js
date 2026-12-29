@@ -36,6 +36,10 @@ const orderSchema = new mongoose.Schema(
     paymentStatus: { type: String, enum: ["Pending", "Paid", "Cancelled"], default: "Pending" },
     status: { type: String, enum: ["Placed", "Shipped", "Delivered", "Cancelled"], default: "Placed" },
     cancelledAt: { type: Date },
+    // null, "requested", "approved", "rejected" or "returned"
+    returnStatus: { type: String, enum: [null, "requested", "approved", "rejected", "returned"], default: null },
+    returnReason: { type: String, default: "", maxlength: 500 },
+    returnAt: { type: Date },
   },
   { timestamps: true }
 );

@@ -193,6 +193,26 @@ export const listCustomers = async (req, res) => {
   }
 }
 
+// PATCH /api/admin/orders/:orderId/return  { returnStatus }
+export const updateReturn = async (req, res) => {
+  const { returnStatus } = req.body || {}
+  if (!["approved", "rejected", "returned"].includes(returnStatus)) {
+    return res.status(400).json({ message: "Status must be approved, rejected or returned" })
+  }
+  try {
+    const order = mongoose.isValidObjectId(req.params.orderId) &&
+      (await Order.findById(req.params.orderId))
+    if (!order) return res.status(404).json({ message: "Order not found" })
+    if (!order.returnStatus) return res.status(400).json({ message: "No return has been asked for this order" })
+    order.returnStatus = returnStatus
+    if (returnStatus === "returned") order.paymentStatus = "Cancelled"
+    await order.save()
+    res.json({ order })
+  } catch (err) {
+    fail(res, err, "admin update return")
+  }
+}
+
 // DELETE /api/admin/customers/:userId
 // Removes a customer's account, signs them out everywhere, and cleans up their
 // reviews, saved addresses and password-reset tickets. Past orders and help
