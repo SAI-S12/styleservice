@@ -1,6 +1,6 @@
 import { listProducts, getImage, uploadImage, createProduct, updateProduct, removeProduct } from "../controller/products.js"
 import { listReviews, saveReview, deleteOwnReview, listAllReviews, deleteAnyReview } from "../controller/reviews.js"
-import { checkCoupon, listCoupons, createCoupon, updateCoupon, removeCoupon } from "../controller/coupons.js"
+import { checkCoupon, listPublicCoupons, listCoupons, createCoupon, updateCoupon, removeCoupon } from "../controller/coupons.js"
 import express from "express"
 import { rateLimit } from "express-rate-limit"
 import { register, login, refresh, logout, me, deleteUser, updateUser } from "../controller/controller.js";
@@ -71,6 +71,7 @@ const admin = [requireAuth, requireAdmin];
 router.get('/products', listProducts);
 router.get('/products/:productId/reviews', listReviews);
 router.post('/products/:productId/reviews', requireAuth, saveReview);
+router.get('/coupons', listPublicCoupons);
 router.post('/coupons/check', checkCoupon);
 router.get('/admin/coupons', admin, listCoupons);
 router.post('/admin/coupons', admin, createCoupon);

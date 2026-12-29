@@ -55,6 +55,30 @@ export const resolveCoupon = async (code, subtotal) => {
   return { ok: true, coupon, discount: discountFor(coupon, subtotal) }
 }
 
+// GET /api/coupons  (public): offers a visitor can use
+export const listPublicCoupons = async (req, res) => {
+  try {
+    const now = new Date()
+    const coupons = await Coupon.find({
+      active: true,
+      $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
+    }).sort({ createdAt: -1 }).lean()
+    const open = coupons.filter((c) => !c.usageLimit || c.usedCount < c.usageLimit)
+    res.json({
+      coupons: open.map((c) => ({
+        code: c.code,
+        percentOff: c.percentOff,
+        fixedOff: c.fixedOff,
+        minOrderValue: c.minOrderValue,
+        expiresAt: c.expiresAt,
+      })),
+    })
+  } catch (err) {
+    console.error("public list coupons failed:", err)
+    res.status(500).json({ message: "Something went wrong, please try again" })
+  }
+}
+
 // POST /api/coupons/check  { code, subtotal }   (any visitor can call)
 export const checkCoupon = async (req, res) => {
   const subtotal = Number(req.body?.subtotal) || 0
